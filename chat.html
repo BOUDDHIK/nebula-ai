@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nebula AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      background: url('https://wallpapercave.com/wp/wp2757874.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    .header {
+      text-align: center;
+      padding: 20px;
+      font-size: 40px;
+      color: turquoise;
+      text-shadow: 0 0 10px #00ffff;
+    }
+    .tagline {
+      text-align: center;
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+    .chatbox {
+      width: 60%;
+      margin: auto;
+      background: rgba(0,0,0,0.6);
+      border-radius: 10px;
+      padding: 20px;
+      min-height: 400px;
+      overflow-y: auto;
+    }
+    .message {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      max-width: 70%;
+    }
+    .user {
+      background: #444;
+      text-align: left;
+    }
+    .ai {
+      background: #0066cc;
+      text-align: right;
+    }
+    .input-area {
+      width: 60%;
+      margin: 20px auto;
+      display: flex;
+    }
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+    }
+    .input-area button {
+      padding: 10px 20px;
+      margin-left: 10px;
+      border: none;
+      border-radius: 5px;
+      background: turquoise;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .suggestions {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .suggestions button {
+      margin: 5px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background: #222;
+      color: white;
+      cursor: pointer;
+    }
+    .suggestions button:hover {
+      background: #444;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">Nebula AI</div>
+  <div class="tagline">Your Knowledge Navigator in the Cosmos</div>
+
+  <div class="chatbox" id="chatbox"></div>
+
+  <div class="input-area">
+    <input type="text" placeholder="Type your message..." id="userInput">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <div class="suggestions">
+    <button onclick="quickAsk('What is dark matter?')">What is dark matter?</button>
+    <button onclick="quickAsk('Who is Nikola Tesla?')">Who is Nikola Tesla?</button>
+    <button onclick="quickAsk('How far is the Moon?')">How far is the Moon?</button>
+  </div>
+
+  <script>
+    function sendMessage() {
+      const input = document.getElementById("userInput");
+      const chatbox = document.getElementById("chatbox");
+      if (input.value.trim() !== "") {
+        const userMsg = document.createElement("div");
+        userMsg.className = "message user";
+        userMsg.textContent = input.value;
+        chatbox.appendChild(userMsg);
+
+        fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: input.value })
+        })
+        .then(response => response.json())
+        .then(data => {
+          const aiMsg = document.createElement("div");
+          aiMsg.className = "message ai";
+          aiMsg.textContent = data.reply;
+          chatbox.appendChild(aiMsg);
+        });
+
+        input.value = "";
+      }
+    }
+
+    function quickAsk(question) {
+      document.getElementById("userInput").value = question;
+      sendMessage();
+    }
+  </script>
+</body>
+</html>
